@@ -1108,6 +1108,13 @@ class LearningDialog(QtWidgets.QDialog):
 
                 # Deserialize merged dict to object
                 cfg = get_omegaconf_from_gui_form(loaded_cfg_scoped)
+                # A previous run may itself have resumed. Never inherit that path
+                # when starting from scratch or fine-tuning.
+                cfg.trainer_config.resume_ckpt_path = self.tabs[
+                    tab_name
+                ].checkpoint_path
+                if cfg.trainer_config.resume_ckpt_path:
+                    cfg.trainer_config.save_ckpt = True
 
                 if len(self.labels.tracks) > 0:
                     # For multiclass topdown, the class vectors output stride
@@ -1686,6 +1693,7 @@ class TrainingEditorWidget(QtWidgets.QWidget):
         self._radio_train_scratch = None
         self._radio_use_trained = None
         self._radio_resume = None
+        self._radio_checkpoint = None
         self._require_trained = require_trained
         self.head = head
 
@@ -1833,13 +1841,18 @@ class TrainingEditorWidget(QtWidgets.QWidget):
             self._update_use_trained()
         elif self._cfg_list_widget is not None:
             # Add radio buttons for training mode selection
-            # Three mutually exclusive options for how to use the selected config
             self._training_mode_group = QtWidgets.QButtonGroup(self)
 
             self._radio_train_scratch = QtWidgets.QRadioButton(
                 "Reuse config (train from scratch)"
             )
             self._radio_resume = QtWidgets.QRadioButton("Resume training (fine-tune)")
+            self._radio_checkpoint = QtWidgets.QRadioButton("Resume checkpoint")
+            self._radio_checkpoint.setToolTip(
+                "Restore training state, settings and saved splits from last.ckpt "
+                "(or best.ckpt). Epochs is the new total. Writes a new run."
+            )
+            self._radio_checkpoint.setEnabled(False)
             self._radio_use_trained = QtWidgets.QRadioButton(
                 "Reuse model (don't retrain)"
             )
@@ -1848,6 +1861,7 @@ class TrainingEditorWidget(QtWidgets.QWidget):
             self._training_mode_group.addButton(self._radio_train_scratch, 0)
             self._training_mode_group.addButton(self._radio_resume, 1)
             self._training_mode_group.addButton(self._radio_use_trained, 2)
+            self._training_mode_group.addButton(self._radio_checkpoint, 3)
 
             # Default to training from scratch
             self._radio_train_scratch.setChecked(True)
@@ -1862,6 +1876,7 @@ class TrainingEditorWidget(QtWidgets.QWidget):
             radio_layout.setSpacing(12)
             radio_layout.addWidget(self._radio_train_scratch)
             radio_layout.addWidget(self._radio_resume)
+            radio_layout.addWidget(self._radio_checkpoint)
             radio_layout.addWidget(self._radio_use_trained)
             radio_layout.addStretch()
 
@@ -2326,9 +2341,13 @@ class TrainingEditorWidget(QtWidgets.QWidget):
             self._radio_use_trained.setEnabled(has_trained_model)
             self._radio_resume.setEnabled(has_trained_model)
 
-            # If no trained model available, reset to "train from scratch"
-            if not has_trained_model:
+            checkpoint = self._saved_checkpoint(cfg_info)
+            self._radio_checkpoint.setEnabled(checkpoint is not None)
+            if not has_trained_model or (
+                self._radio_checkpoint.isChecked() and not checkpoint
+            ):
                 self._radio_train_scratch.setChecked(True)
+                self._update_use_trained()
 
         self.update_receptive_field()
 
@@ -2524,6 +2543,14 @@ class TrainingEditorWidget(QtWidgets.QWidget):
         for form in self.form_widgets.values():
             form.set_enabled(not use_trained_params)
 
+        if self._radio_checkpoint and self._radio_checkpoint.isChecked():
+            for name, form in self.form_widgets.items():
+                if name != "optimization":
+                    form.set_enabled(False)
+                else:
+                    for key in form.get_form_data():
+                        form.set_field_enabled(key, key == "trainer_config.max_epochs")
+
         # Get config info if we need to load trained config/model
         cfg_info = None
         if use_trained_params or resume_training_params:
@@ -2646,6 +2673,32 @@ class TrainingEditorWidget(QtWidgets.QWidget):
         ):
             OmegaConf.update(config_info.config, key, None, force_add=True)
         return config_info
+
+    @property
+    def checkpoint_path(self) -> Optional[str]:
+        if self._radio_checkpoint and self._radio_checkpoint.isChecked():
+            path = self._saved_checkpoint(self._cfg_list_widget.getSelectedConfigInfo())
+            if not path:
+                raise FileNotFoundError("Missing checkpoint or saved split.")
+            return path
+        return None
+
+    @staticmethod
+    def _saved_checkpoint(info):
+        if not info or not info.path:
+            return None
+        folder = Path(info.path).parent
+        for name in (
+            "training_config.yaml",
+            "labels_gt.train.0.slp",
+            "labels_gt.val.0.slp",
+        ):
+            if not (folder / name).is_file():
+                return None
+        for name in ("last.ckpt", "best.ckpt"):
+            if (folder / name).is_file():
+                return (folder / name).as_posix()
+        return None
 
     @property
     def trained_config_info_to_use(self) -> Optional[configs.ConfigFileInfo]:
