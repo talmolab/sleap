@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2409,8 +2409,7 @@ channel, exactly like the missing-node detector.</p>
 <p>The descriptor is the per-channel <strong>mean</strong> followed by the per-channel
 <strong>standard deviation</strong> of the patch intensities. For a grayscale frame
 <code>(H, W, 1)</code> (or <code>(H, W)</code>) this is a length-2 vector <code>[mean, std]</code>; for
-an RGB frame <code>(H, W, 3)</code> it is length-6 <code>[mean_r, mean_g, mean_b, std_r,
-std_g, std_b]</code>. Patches that fall partly outside the image are clipped to
+an RGB frame <code>(H, W, 3)</code> it is length-6 <code>[mean_r, mean_g, mean_b, std_r, std_g, std_b]</code>. Patches that fall partly outside the image are clipped to
 the valid region (an edge node is described by fewer pixels).</p>
 
 

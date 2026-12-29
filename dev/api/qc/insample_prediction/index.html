@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.ico">
-      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-ProperDocs 1.6.7, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2767,16 +2767,14 @@ progress reporting (matches <code>LabelQCDetector</code> callbacks). May be
               <div class="doc-md-description">
                 <p>Dictionary with:</p>
 <ul>
-<li><code>instance_scores</code>: <code>dict[(video_idx, frame_idx, instance_idx),
-  float]</code> of per-user-instance <code>prediction_disagreement_score</code> in
+<li><code>instance_scores</code>: <code>dict[(video_idx, frame_idx, instance_idx), float]</code> of per-user-instance <code>prediction_disagreement_score</code> in
   <code>[0, 1]</code>. Only instances with a non-zero score are included (so the
   integration layer can copy them straight into
   <code>QCResults.channel_scores["prediction"]</code>).</li>
 <li><code>records</code>: <code>list[dict]</code> of per-node disagreement records, one per
   <code>(video_idx, frame_idx, instance_idx, node_idx)</code> where the user left
   the node blank and the model was confident. Each record has keys
-  <code>video_idx, frame_idx, instance_idx, node_idx, node_name,
-  predicted_confidence</code>.</li>
+  <code>video_idx, frame_idx, instance_idx, node_idx, node_name, predicted_confidence</code>.</li>
 <li><code>ran</code>: <code>bool</code> -- whether inference actually ran.</li>
 <li><code>reason</code>: <code>str</code> -- why it did not run (empty when <code>ran</code> is True).</li>
 </ul>
