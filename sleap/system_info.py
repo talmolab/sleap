@@ -360,6 +360,7 @@ def get_pytorch_info() -> Dict:
             "version": None,
             "accelerator": "cpu",
             "cuda_version": None,
+            "hip_version": None,
             "driver_version": None,
             "device_name": None,
         }
@@ -373,15 +374,21 @@ def get_pytorch_info() -> Dict:
             "version": torch.__version__,
             "accelerator": "cpu",
             "cuda_version": None,
+            "hip_version": None,
             "driver_version": None,
             "device_name": None,
         }
 
-        # Check CUDA
+        # Check CUDA / ROCm (HIP also exposes devices through torch.cuda)
         if torch.cuda.is_available():
-            result["accelerator"] = "cuda"
-            result["cuda_version"] = torch.version.cuda
-            result["driver_version"] = _get_nvidia_driver_version()
+            hip_version = getattr(torch.version, "hip", None)
+            if hip_version is not None:
+                result["accelerator"] = "rocm"
+                result["hip_version"] = hip_version
+            else:
+                result["accelerator"] = "cuda"
+                result["cuda_version"] = torch.version.cuda
+                result["driver_version"] = _get_nvidia_driver_version()
             # Get first GPU name
             if torch.cuda.device_count() > 0:
                 result["device_name"] = torch.cuda.get_device_name(0)
@@ -399,6 +406,7 @@ def get_pytorch_info() -> Dict:
             "version": torch_info["version"],
             "accelerator": "cpu",
             "cuda_version": None,
+            "hip_version": None,
             "driver_version": None,
             "device_name": None,
         }
@@ -1151,8 +1159,13 @@ def get_pytorch_info_detailed() -> tuple[str, str, str]:
 
         version = torch.__version__
         if torch.cuda.is_available():
-            accelerator = "cuda"
-            cuda_version = torch.version.cuda or ""
+            hip_version = getattr(torch.version, "hip", None)
+            if hip_version is not None:
+                accelerator = "rocm"
+                cuda_version = hip_version
+            else:
+                accelerator = "cuda"
+                cuda_version = torch.version.cuda or ""
         elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
             accelerator = "mps"
             cuda_version = ""
