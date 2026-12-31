@@ -703,6 +703,8 @@ def doctor(output_json: bool, output_file: Optional[str], show_commit: bool) -> 
         pt_str = f"v{pytorch_version}"
         if pytorch_accelerator == "cuda":
             pt_str += f" ([{SLEAP_GREEN}]CUDA {pytorch_cuda}[/])"
+        elif pytorch_accelerator == "rocm":
+            pt_str += f" ([{SLEAP_GREEN}]ROCm {pytorch_cuda}[/])"
         elif pytorch_accelerator == "mps":
             pt_str += f" ([{SLEAP_GREEN}]MPS[/])"
         else:
@@ -1097,6 +1099,8 @@ def _format_doctor_plain(data: dict) -> str:
         pt_str = f"v{pytorch_version}"
         if pytorch_accelerator == "cuda":
             pt_str += f" (CUDA {pytorch_cuda})"
+        elif pytorch_accelerator == "rocm":
+            pt_str += f" (ROCm {pytorch_cuda})"
         elif pytorch_accelerator == "mps":
             pt_str += " (MPS)"
         else:
